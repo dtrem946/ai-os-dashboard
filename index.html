@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devyn's AI Operating System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', -apple-system, sans-serif; background: #F8FAFC; color: #0F172A; }
+  
+  .app { display: flex; flex-direction: column; height: 100vh; }
+  
+  /* Header */
+  .header { background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); padding: 20px 24px 16px; flex-shrink: 0; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .header h1 { color: #F8FAFC; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .header .subtitle { color: #64748B; font-size: 13px; margin-top: 4px; }
+  .domain-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .domain-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+  .domain-pill.motive { background: #3B82F620; color: #3B82F6; }
+  .domain-pill.learning { background: #8B5CF620; color: #8B5CF6; }
+  .domain-pill.trades { background: #10B98120; color: #10B981; }
+  
+  /* Search */
+  .search-wrap { position: relative; margin-bottom: 14px; }
+  .search-wrap input { width: 100%; padding: 10px 16px 10px 36px; background: #1E293B; border: 1px solid #334155; border-radius: 10px; color: #E2E8F0; font-size: 14px; outline: none; font-family: inherit; }
+  .search-wrap input::placeholder { color: #64748B; }
+  .search-wrap input:focus { border-color: #3B82F6; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748B; font-size: 15px; pointer-events: none; }
+  .search-clear { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748B; cursor: pointer; font-size: 16px; }
+  
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+  .tab { padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit; background: transparent; color: #94A3B8; transition: all 0.15s; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  .tab:hover { color: #CBD5E1; }
+  .tab.active { background: #3B82F6; color: #fff; }
+  .tab-icon { font-size: 14px; }
+  
+  /* Content */
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+  .content-section { display: none; }
+  .content-section.active { display: block; }
+  
+  /* Golden Rule */
+  .golden-rule { background: linear-gradient(135deg, #1E293B, #334155); border-radius: 14px; padding: 20px; margin-bottom: 20px; border: 1px solid #475569; }
+  .golden-rule .label { color: #F59E0B; font-weight: 800; font-size: 15px; letter-spacing: 0.3px; }
+  .golden-rule p { color: #E2E8F0; font-size: 15px; line-height: 1.6; margin-top: 8px; }
+  
+  /* Domain Cards */
+  .domain-card { background: #fff; border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
+  .domain-card.motive { border: 2px solid #BFDBFE; }
+  .domain-card.learning { border: 2px solid #DDD6FE; }
+  .domain-card.trades { border: 2px solid #A7F3D0; }
+  .domain-card-header { padding: 16px 20px; display: flex; align-items: center; gap: 10px; }
+  .domain-card.motive .domain-card-header { background: linear-gradient(135deg, #EFF6FF, #fff); border-bottom: 2px solid #BFDBFE; }
+  .domain-card.learning .domain-card-header { background: linear-gradient(135deg, #F5F3FF, #fff); border-bottom: 2px solid #DDD6FE; }
+  .domain-card.trades .domain-card-header { background: linear-gradient(135deg, #ECFDF5, #fff); border-bottom: 2px solid #A7F3D0; }
+  .domain-card-header .icon { font-size: 22px; }
+  .domain-card-header .label { font-weight: 800; font-size: 17px; }
+  .domain-card.motive .domain-card-header .label { color: #3B82F6; }
+  .domain-card.learning .domain-card-header .label { color: #8B5CF6; }
+  .domain-card.trades .domain-card-header .label { color: #10B981; }
+  .domain-card-body { padding: 16px 20px; }
+  .domain-card-body p { color: #475569; font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
+  .tool-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tool-tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; }
+  .tool-tag.motive { background: #EFF6FF; color: #3B82F6; border: 1px solid #BFDBFE; }
+  .tool-tag.learning { background: #F5F3FF; color: #8B5CF6; border: 1px solid #DDD6FE; }
+  .tool-tag.trades { background: #ECFDF5; color: #10B981; border: 1px solid #A7F3D0; }
+  
+  /* Collapsible */
+  .collapsible { margin-bottom: 8px; border-radius: 12px; border: 1px solid #E2E8F0; overflow: hidden; transition: all 0.2s; }
+  .collapsible.open { border-color: var(--accent-40, #3B82F640); }
+  .collapsible-trigger { width: 100%; display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: #fff; border: none; cursor: pointer; text-align: left; transition: all 0.15s; font-family: inherit; }
+  .collapsible.open .collapsible-trigger { background: var(--accent-08, #3B82F608); }
+  .collapsible-arrow { color: var(--accent, #3B82F6); font-size: 14px; transition: transform 0.2s; font-weight: 700; }
+  .collapsible.open .collapsible-arrow { transform: rotate(90deg); }
+  .collapsible-title { font-weight: 700; font-size: 15px; color: #0F172A; flex: 1; }
+  .collapsible-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.3px; }
+  .collapsible-content { display: none; padding: 4px 18px 18px; border-top: 1px solid var(--accent-15, #3B82F615); }
+  .collapsible.open .collapsible-content { display: block; }
+  
+  /* Code blocks */
+  .code-block { background: #0F172A; border-radius: 10px; overflow: hidden; margin: 12px 0; }
+  .code-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid #1E293B; }
+  .code-label { color: #94A3B8; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .copy-btn { background: #1E293B; color: #fff; border: none; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px; font-family: inherit; }
+  .copy-btn:hover { background: #334155; }
+  .copy-btn.copied { background: #10B981; }
+  .code-block pre { margin: 0; padding: 16px; color: #E2E8F0; font-size: 13px; line-height: 1.6; overflow-x: auto; font-family: 'JetBrains Mono', 'Fira Code', monospace; white-space: pre-wrap; word-break: break-word; }
+  
+  /* Pre-flight */
+  .preflight-box { background: linear-gradient(135deg, #FEF3C7, #FFF7ED); border: 2px solid #F59E0B; border-radius: 14px; padding: 20px; margin: 16px 0; }
+  .preflight-box .pf-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .preflight-box .pf-title { font-weight: 800; font-size: 16px; color: #92400E; }
+  .preflight-box .pf-rule { color: #78350F; font-size: 14px; font-weight: 600; line-height: 1.5; margin-bottom: 12px; }
+  .preflight-box .pf-note { color: #B45309; font-size: 12px; font-style: italic; margin-top: 12px; }
+  
+  .step-row { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-bottom: 6px; }
+  .step-num { font-weight: 800; font-size: 11px; min-width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 6px; flex-shrink: 0; }
+  .step-num.amber { background: #F59E0B; color: #fff; }
+  .step-num.red { background: #FEE2E2; color: #DC2626; }
+  .step-num.blue { background: #3B82F615; color: #3B82F6; }
+  .step-num.green { background: #10B98115; color: #10B981; }
+  .step-num.purple { background: #8B5CF615; color: #8B5CF6; }
+  .step-num.gray { background: #6B728015; color: #6B7280; }
+  .step-num.yellow { background: #F59E0B15; color: #F59E0B; }
+  
+  /* Scope examples */
+  .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0; }
+  .scope-bad { background: #FEF2F2; border-radius: 10px; padding: 12px; border: 1px solid #FECACA; }
+  .scope-good { background: #ECFDF5; border-radius: 10px; padding: 12px; border: 1px solid #A7F3D0; }
+  .scope-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .scope-bad .scope-label { color: #DC2626; }
+  .scope-good .scope-label { color: #059669; }
+  .scope-bad p { color: #991B1B; font-size: 13px; line-height: 1.4; margin-top: 6px; }
+  .scope-good p { color: #065F46; font-size: 13px; line-height: 1.4; margin-top: 6px; }
+  
+  /* Split grid */
+  .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+  .split-box { border-radius: 10px; padding: 14px; }
+  .split-box.green-bg { background: #ECFDF5; border: 1px solid #A7F3D0; }
+  .split-box.blue-bg { background: #EFF6FF; border: 1px solid #BFDBFE; }
+  .split-box .split-title { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+  .split-box.green-bg .split-title { color: #059669; }
+  .split-box.blue-bg .split-title { color: #2563EB; }
+  .split-box .split-body { font-size: 13px; line-height: 1.7; }
+  .split-box.green-bg .split-body { color: #065F46; }
+  .split-box.blue-bg .split-body { color: #1E40AF; }
+  
+  /* Model cards */
+  .model-cards { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .model-card { background: #fff; border-radius: 12px; padding: 16px; flex: 1; min-width: 240px; }
+  .model-card.opus { border: 2px solid #8B5CF630; }
+  .model-card.sonnet { border: 2px solid #3B82F630; }
+  .model-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .model-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .model-card.opus .model-dot { background: #8B5CF6; }
+  .model-card.sonnet .model-dot { background: #3B82F6; }
+  .model-name { font-weight: 800; font-size: 15px; }
+  .model-card.opus .model-name { color: #8B5CF6; }
+  .model-card.sonnet .model-name { color: #3B82F6; }
+  .model-rec { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .model-card.opus .model-rec { background: #8B5CF615; color: #8B5CF6; }
+  .model-desc { color: #475569; font-size: 13px; line-height: 1.5; margin-bottom: 8px; }
+  .model-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .model-tag { background: #F1F5F9; color: #64748B; font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 500; }
+  .model-rule { background: #F8FAFC; border-radius: 12px; padding: 16px; border: 1px solid #E2E8F0; }
+  .model-rule .rule-title { font-weight: 700; font-size: 14px; color: #0F172A; margin-bottom: 8px; }
+  .model-rule p { color: #475569; font-size: 14px; line-height: 1.6; }
+  
+  /* Quick actions */
+  .quick-action { background: #fff; border-radius: 12px; border: 1px solid #E2E8F0; padding: 16px; margin-bottom: 8px; transition: all 0.15s; }
+  .quick-action:hover { border-color: #CBD5E1; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .qa-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .qa-emoji { font-size: 18px; }
+  .qa-title { font-weight: 700; font-size: 14px; color: #0F172A; }
+  .qa-steps { display: flex; flex-direction: column; gap: 6px; }
+  
+  .overwhelmed-box { background: linear-gradient(135deg, #EFF6FF, #F5F3FF); border-radius: 14px; padding: 20px; margin-top: 8px; border: 2px solid #BFDBFE; }
+  .overwhelmed-box .ob-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .overwhelmed-box .ob-title { font-weight: 800; font-size: 15px; color: #1E40AF; }
+  .overwhelmed-box .ob-step { font-size: 14px; color: #3730A3; margin-bottom: 6px; }
+  
+  /* Glossary */
+  .glossary-container { background: #fff; border-radius: 14px; padding: 20px; border: 1px solid #E2E8F0; }
+  .glossary-item { padding: 12px 0; border-bottom: 1px solid #F1F5F9; }
+  .glossary-item:last-child { border-bottom: none; }
+  .glossary-term { font-weight: 700; color: #0F172A; font-size: 14px; }
+  .glossary-plain { color: #475569; font-size: 13px; line-height: 1.5; margin: 4px 0 2px; }
+  .glossary-why { color: #94A3B8; font-size: 12px; line-height: 1.4; font-style: italic; }
+  
+  /* Info boxes */
+  .info-box { background: #F8FAFC; border-radius: 10px; padding: 14px; margin: 10px 0; }
+  .info-box .info-title { font-weight: 700; font-size: 13px; color: #0F172A; margin-bottom: 8px; }
+  .info-box .info-row { font-size: 13px; color: #475569; margin-bottom: 6px; }
+  .info-box .info-row strong { font-weight: 600; }
+  .hint { color: #94A3B8; font-size: 12px; font-style: italic; margin-top: 8px; }
+  
+  .concept-box { background: #FFFBEB; border-radius: 10px; padding: 14px; margin: 10px 0; border: 1px solid #FDE68A; }
+  .concept-box .concept-title { font-weight: 700; font-size: 13px; color: #92400E; margin-bottom: 6px; }
+  .concept-box .concept-body { font-size: 13px; color: #78350F; line-height: 1.7; }
+  
+  .plugin-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .plugin-tag { background: #ECFDF5; color: #059669; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; border: 1px solid #A7F3D0; }
+  
+  .tool-use-row { font-size: 13px; color: #475569; margin-bottom: 6px; }
+  .tool-use-row strong { font-weight: 600; }
+  
+  /* Footer */
+  .footer { text-align: center; padding: 24px 0 8px; color: #94A3B8; font-size: 12px; }
+  
+  /* Responsive */
+  @media (max-width: 640px) {
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .scope-grid, .split-grid { grid-template-columns: 1fr; }
+    .model-cards { flex-direction: column; }
+    .content { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>Devyn's AI Operating System</h1>
+        <p class="subtitle">Your command center for Claude tools, projects & workflows</p>
+      </div>
+      <div class="domain-pills">
+        <span class="domain-pill motive">💼 Motive</span>
+        <span class="domain-pill learning">🧠 Learning</span>
+        <span class="domain-pill trades">⚡ AI Tools</span>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search anything... (tools, terms, instructions)">
+      <button class="search-clear" id="searchClear" style="display:none">✕</button>
+    </div>
+    <div class="tabs" id="tabBar">
+      <button class="tab active" data-tab="domains"><span class="tab-icon">🎯</span> Domains</button>
+      <button class="tab" data-tab="tools"><span class="tab-icon">🧰</span> Tool Map</button>
+      <button class="tab" data-tab="preflight"><span class="tab-icon">🛫</span> Pre-Flight</button>
+      <button class="tab" data-tab="models"><span class="tab-icon">🤖</span> Models</button>
+      <button class="tab" data-tab="instructions"><span class="tab-icon">📋</span> Instructions</button>
+      <button class="tab" data-tab="quickstart"><span class="tab-icon">⚡</span> Quick Start</button>
+      <button class="tab" data-tab="glossary"><span class="tab-icon">📖</span> Glossary</button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content" id="contentArea">
+
+    <!-- DOMAINS -->
+    <div class="content-section active" id="section-domains">
+      <div class="golden-rule">
+        <div class="label">🏛️ THE GOLDEN RULE</div>
+        <p>One domain, one context. Never bleed them together. When you sit down to work, decide which domain you're in first, then open the right tools.</p>
+      </div>
+      <div class="domain-card motive">
+        <div class="domain-card-header"><span class="icon">💼</span><span class="label">Motive Sales</span></div>
+        <div class="domain-card-body">
+          <p>Day job. AE at Motive (fleet IoT, pre-IPO). Quota-carrying role with a strategic angle toward the AI Transformation team.</p>
+          <div class="tool-tags">
+            <span class="tool-tag motive">Claude.ai → Motive Work</span>
+            <span class="tool-tag motive">Cowork → ~/AI-Work/Motive/</span>
+            <span class="tool-tag motive">Chrome → Salesforce/Gmail</span>
+            <span class="tool-tag motive">Sales Plugin</span>
+          </div>
+        </div>
+      </div>
+      <div class="domain-card learning">
+        <div class="domain-card-header"><span class="icon">🧠</span><span class="label">AI/Ops Learning</span></div>
+        <div class="domain-card-body">
+          <p>Skill-building & career transition. Learning APIs, architecture, prompt engineering, and the Anthropic ecosystem — all connected to real projects.</p>
+          <div class="tool-tags">
+            <span class="tool-tag learning">Claude.ai → Agent Architecture</span>
+            <span class="tool-tag learning">Claude.ai → Learning Lab</span>
+            <span class="tool-tag learning">Cowork → ~/AI-Work/Learning/</span>
+            <span class="tool-tag learning">Claude Code (tinkering)</span>
+          </div>
+        </div>
+      </div>
+      <div class="domain-card trades">
+        <div class="domain-card-header"><span class="icon">⚡</span><span class="label">AI Tools Guide</span></div>
+        <div class="domain-card-body">
+          <p>AI automation consulting for trades in Southern AB / Interior BC. Co-founded with Brian. Build-and-market focused — needs everything.</p>
+          <div class="tool-tags">
+            <span class="tool-tag trades">Claude.ai → Build & Tinker</span>
+            <span class="tool-tag trades">Cowork → ~/AI-Work/AI-Tools-Guide/</span>
+            <span class="tool-tag trades">Claude Code (websites, n8n, MCP)</span>
+            <span class="tool-tag trades">Chrome (SEO, GBP, social)</span>
+            <span class="tool-tag trades">Marketing Plugin</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOLS -->
+    <div class="content-section" id="section-tools">
+      <div class="collapsible open" style="--accent:#3B82F6;--accent-40:#3B82F640;--accent-08:#3B82F608;--accent-15:#3B82F615">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Claude.ai (Web/App Chat)</span>
+          <span class="collapsible-badge" style="background:#3B82F618;color:#3B82F6">Planning & Strategy</span>
+        </button>
+        <div class="collapsible-content">
+          <p style="color:#475569;font-size:14px;line-height:1.6;margin:8px 0">Best for planning, strategy, brainstorming, writing, learning, and conversations where you need Claude to hold lots of context.</p>
+          <div class="info-box">
+            <div class="info-title">Your Projects:</div>
+            <div class="info-row"><strong>Agent Architecture</strong> — meta project, tool config, playbooks, "how do I" questions</div>
+            <div class="info-row"><strong>Learning Lab</strong> — technical skill-building, concepts, tutorials</div>
+            <div class="info-row"><strong>Motive Work</strong> — sales ops, Glean, Salesforce, AI Transformation positioning</div>
+            <div class="info-row"><strong>Build & Tinker</strong> — AI Tools Guide business strategy, clients, marketing</div>
+          </div>
+          <p class="hint">💡 Start new chats per workstream. Name them descriptively. Claude can search past chats within a project.</p>
+        </div>
+      </div>
+      <div class="collapsible" style="--accent:#10B981;--accent-40:#10B98140;--accent-08:#10B98108;--accent-15:#10B98115">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Cowork (Claude Desktop)</span>
+          <span class="collapsible-badge" style="background:#10B98118;color:#10B981">File Work & Execution</span>
+        </button>
+        <div class="collapsible-content">
+          <p style="color:#475569;font-size:14px;line-height:1.6;margin:8px 0">Best for multi-step tasks involving your local files — research synthesis, doc generation, spreadsheets, file organization.</p>
+          <div class="code-block"><pre>~/AI-Work/
+├── Motive/           → Sales prep, presentations, account research
+├── AI-Tools-Guide/   → Client deliverables, marketing, demos
+├── Learning/         → Tutorials, notes, tinkering
+└── Sandbox/          → Throwaway experiments</pre></div>
+          <div class="plugin-tags">
+            <span class="plugin-tag">📦 Productivity</span>
+            <span class="plugin-tag">📦 Sales</span>
+            <span class="plugin-tag">📦 Marketing</span>
+            <span class="plugin-tag">📦 Data Analysis</span>
+            <span class="plugin-tag">📦 Plugin Create</span>
+          </div>
+        </div>
+      </div>
+      <div class="collapsible" style="--accent:#F59E0B;--accent-40:#F59E0B40;--accent-08:#F59E0B08;--accent-15:#F59E0B15">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Claude Code (Terminal)</span>
+          <span class="collapsible-badge" style="background:#F59E0B18;color:#F59E0B">Building & Code</span>
+        </button>
+        <div class="collapsible-content">
+          <p style="color:#475569;font-size:14px;line-height:1.6;margin:8px 0">Best for building things with code — automations, scripts, websites, n8n workflows, MCP servers.</p>
+          <div class="concept-box">
+            <div class="concept-title">Quick Concepts:</div>
+            <div class="concept-body"><strong>Repo</strong> = project folder with version history · <strong>GitHub</strong> = online storage for repos · <strong>Claude.md</strong> = persistent instructions for code projects · <strong>MCP</strong> = USB-C for AI (universal plug-in standard)</div>
+          </div>
+          <p class="hint">💡 If it involves code → Claude Code. If it involves files but not code → Cowork. Not sure? → Start in Cowork.</p>
+        </div>
+      </div>
+      <div class="collapsible" style="--accent:#EC4899;--accent-40:#EC489940;--accent-08:#EC489908;--accent-15:#EC489915">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Claude in Chrome (Browser Extension)</span>
+          <span class="collapsible-badge" style="background:#EC489918;color:#EC4899">Web App Workflows</span>
+        </button>
+        <div class="collapsible-content">
+          <p style="color:#475569;font-size:14px;line-height:1.6;margin:8px 0">Best for working inside web apps — Salesforce, Gmail, Calendar, Glean. Claude sees your screen and takes actions.</p>
+          <div class="tool-use-row"><strong>Motive:</strong> Salesforce data entry, email drafting, calendar, Glean</div>
+          <div class="tool-use-row"><strong>AI Tools Guide:</strong> SEO audits, GBP analysis, social media</div>
+          <div class="tool-use-row"><strong>Learning:</strong> Browsing docs, reading GitHub repos</div>
+          <p class="hint">💡 Use "Ask before acting" mode until you're comfortable. Opus for complex tasks, Sonnet for simple ones.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRE-FLIGHT -->
+    <div class="content-section" id="section-preflight">
+      <div class="preflight-box">
+        <div class="pf-header"><span style="font-size:22px">🛫</span><span class="pf-title">The Pre-Flight Check</span></div>
+        <p class="pf-rule">If you can't describe the task in one sentence, it's more than one task.</p>
+        <div class="step-row"><span class="step-num amber">1</span><span style="color:#92400E">Restate what you think I'm asking — one sentence</span></div>
+        <div class="step-row"><span class="step-num amber">2</span><span style="color:#92400E">Break into numbered sub-tasks</span></div>
+        <div class="step-row"><span class="step-num amber">3</span><span style="color:#92400E">Flag anything that should be its own session</span></div>
+        <div class="step-row"><span class="step-num amber">4</span><span style="color:#92400E">Estimate time per sub-task</span></div>
+        <div class="step-row"><span class="step-num amber">5</span><span style="color:#92400E">Confirm the plan before starting</span></div>
+        <p class="pf-note">This is baked into all your instructions. Claude will do this automatically. Say "just go" to skip it.</p>
+      </div>
+
+      <div class="collapsible open" style="--accent:#F59E0B;--accent-40:#F59E0B40;--accent-08:#F59E0B08;--accent-15:#F59E0B15">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">When to Split Into Parallel Sessions</span>
+        </button>
+        <div class="collapsible-content">
+          <div class="split-grid">
+            <div class="split-box green-bg">
+              <div class="split-title">✅ Split when:</div>
+              <div class="split-body">• Multiple independent files<br>• Different types of work (research + write + design)<br>• Single task estimated 20+ min<br>• Outputs don't depend on each other</div>
+            </div>
+            <div class="split-box blue-bg">
+              <div class="split-title">🔗 Keep together when:</div>
+              <div class="split-body">• Steps are sequential & dependent<br>• Total task under 10 min<br>• Single-file focused work</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapsible open" style="--accent:#DC2626;--accent-40:#DC262640;--accent-08:#DC262608;--accent-15:#DC262615">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Task Scoping Examples</span>
+        </button>
+        <div class="collapsible-content">
+          <div class="scope-grid"><div class="scope-bad"><span class="scope-label">❌ Too big</span><p>Analyze all my templates and create a style guide</p></div><div class="scope-good"><span class="scope-label">✅ Right-sized</span><p>Session 1: Analyze deck A. Session 2: Analyze deck B. Session 3: Synthesize both into guide.</p></div></div>
+          <div class="scope-grid"><div class="scope-bad"><span class="scope-label">❌ Too big</span><p>Build me a complete website with 6 pages</p></div><div class="scope-good"><span class="scope-label">✅ Right-sized</span><p>Build the homepage first. Then services page. Then about page. Same design system.</p></div></div>
+          <div class="scope-grid"><div class="scope-bad"><span class="scope-label">❌ Too big</span><p>Research all competitors and create analysis</p></div><div class="scope-good"><span class="scope-label">✅ Right-sized</span><p>Find top 5 competitors. Then analyze each. Then create comparison matrix.</p></div></div>
+          <div class="scope-grid"><div class="scope-bad"><span class="scope-label">❌ Too big</span><p>Set up my entire CRM and sales workflow</p></div><div class="scope-good"><span class="scope-label">✅ Right-sized</span><p>Create pipeline with 5 stages. Then set up email sequences. Then configure reports.</p></div></div>
+        </div>
+      </div>
+
+      <div class="collapsible" style="--accent:#EF4444;--accent-40:#EF444440;--accent-08:#EF444408;--accent-15:#EF444415">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Stuck Session Rescue Protocol</span>
+        </button>
+        <div class="collapsible-content">
+          <div class="step-row"><span class="step-num red">1</span><span style="color:#475569">Kill the session — don't wait hoping it'll finish</span></div>
+          <div class="step-row"><span class="step-num red">2</span><span style="color:#475569">Come to Agent Architecture project and describe what you were doing</span></div>
+          <div class="step-row"><span class="step-num red">3</span><span style="color:#475569">We'll break it into smaller pieces together</span></div>
+          <div class="step-row"><span class="step-num red">4</span><span style="color:#475569">Re-launch with focused sub-tasks</span></div>
+          <p class="hint">Killing stuck sessions isn't failure — it's the tool hitting its limits. Restarting with a better-scoped prompt is always faster.</p>
+        </div>
+      </div>
+
+      <div class="collapsible" style="--accent:#6B7280;--accent-40:#6B728040;--accent-08:#6B728008;--accent-15:#6B728015">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Copy-Paste: Pre-Flight Instruction Block</span>
+        </button>
+        <div class="collapsible-content">
+          <p style="color:#475569;font-size:13px;margin:8px 0">Add this to every set of instructions (Cowork global, Claude.ai projects, Claude Code Claude.md files):</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-label">Pre-Flight Check — Copy to Instructions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre>## Pre-Flight Check (ALWAYS do this)
+Before starting any task that involves multiple files, multiple steps, or could take more than 5 minutes:
+1. Restate what you think I'm asking for in one sentence
+2. Break the task into numbered sub-tasks
+3. Flag if any sub-task is complex enough to be its own session
+4. Estimate how long each sub-task will take
+5. Ask me to confirm the plan before starting
+
+If I say "just go" or "skip the plan," proceed. But always default to planning first.
+Do NOT start executing a complex task without this check.</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODELS -->
+    <div class="content-section" id="section-models">
+      <div class="model-cards">
+        <div class="model-card opus">
+          <div class="model-header"><div class="model-dot"></div><span class="model-name">Opus 4.6</span><span class="model-rec">DEFAULT</span></div>
+          <p class="model-desc">Complex reasoning, long context, multi-step tasks, detailed project instructions, anything that needs Claude to be really smart.</p>
+          <div class="model-tags"><span class="model-tag">Strategy sessions</span><span class="model-tag">Code architecture</span><span class="model-tag">Long documents</span><span class="model-tag">Cowork tasks</span><span class="model-tag">Complex research</span></div>
+        </div>
+        <div class="model-card sonnet">
+          <div class="model-header"><div class="model-dot"></div><span class="model-name">Sonnet 4.5</span></div>
+          <p class="model-desc">Everyday tasks, quick drafts, straightforward questions, high-volume work where you want to conserve Opus usage.</p>
+          <div class="model-tags"><span class="model-tag">Email drafts</span><span class="model-tag">Simple edits</span><span class="model-tag">Quick lookups</span><span class="model-tag">Brainstorming</span><span class="model-tag">Short summaries</span></div>
+        </div>
+      </div>
+      <div class="model-rule">
+        <div class="rule-title">🎯 Rule of Thumb</div>
+        <p>Would you send this to a <strong>senior colleague</strong> for their expert opinion? → <strong style="color:#8B5CF6">Opus</strong><br>
+        Would you hand it to a <strong>capable intern</strong>? → <strong style="color:#3B82F6">Sonnet</strong><br>
+        Not sure? → Opus is fine. You're paying for Max, use it. Cowork defaults to Opus and that's correct.</p>
+      </div>
+    </div>
+
+    <!-- INSTRUCTIONS -->
+    <div class="content-section" id="section-instructions">
+      <div class="collapsible" style="--accent:#10B981;--accent-40:#10B98140;--accent-08:#10B98108;--accent-15:#10B98115">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Cowork — Global Instructions</span>
+          <span class="collapsible-badge" style="background:#10B98118;color:#10B981">COPY TO COWORK</span>
+        </button>
+        <div class="collapsible-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-label">Paste into Cowork → Settings → Global Instructions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre>You're working with Devyn. Key context:
+- I have ADHD. Break tasks into clear, sequential steps. Don't dump everything at once.
+- If a task has more than 3 steps, number them and pause for confirmation between major phases.
+- Default to producing files/artifacts, not just explaining things.
+- Be direct. Push back if something won't work.
+- I'm technical enough to follow along but still learning. Don't over-explain basics, don't assume deep expertise.
+- Always save outputs with clear, descriptive filenames.
+- At the end of a task, give me a 1-2 sentence summary of what was produced and where it was saved.
+
+## Pre-Flight Check (ALWAYS do this before complex tasks)
+Before starting any task that involves multiple files, multiple steps, or could take more than 5 minutes:
+1. Restate what you think I'm asking for in one sentence
+2. Break the task into numbered sub-tasks
+3. Flag if any sub-task is complex enough to be its own separate session
+4. Estimate how long each sub-task will take
+5. Ask me to confirm the plan before starting
+If I say "just go" or "skip the plan," proceed. But always default to planning first.
+Do NOT start executing a complex task without this check. I would rather spend 2 minutes planning than waste 30 minutes on a stuck or wrong-direction session.</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapsible" style="--accent:#3B82F6;--accent-40:#3B82F640;--accent-08:#3B82F608;--accent-15:#3B82F615">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Cowork — Motive Folder Instructions</span>
+          <span class="collapsible-badge" style="background:#3B82F618;color:#3B82F6">COPY TO FOLDER</span>
+        </button>
+        <div class="collapsible-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-label">Set for ~/AI-Work/Motive/</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre>This folder is for Devyn's work at Motive — a fleet management IoT company approaching IPO.
+Devyn is an AE building credibility with the AI Transformation team.
+CIO: Patrick Richards. Key tools: Salesforce, Glean.
+Focus: sales prep, account research, presentations, process improvement proposals.
+Keep outputs professional — these may be shared with leadership.</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapsible" style="--accent:#10B981;--accent-40:#10B98140;--accent-08:#10B98108;--accent-15:#10B98115">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Cowork — AI Tools Guide Folder Instructions</span>
+          <span class="collapsible-badge" style="background:#10B98118;color:#10B981">COPY TO FOLDER</span>
+        </button>
+        <div class="collapsible-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-label">Set for ~/AI-Work/AI-Tools-Guide/</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre>This folder is for AI Tools Guide — an AI automation consulting business for trades (plumbers, electricians, HVAC, contractors) in Southern Alberta and Interior BC.
+Co-founder: Brian (Head of Sales at Alteryx Canada — needs to see a scalable business, not a side project).
+Two audiences for everything: skeptical tradespeople AND Brian.
+Tech stack: n8n, Claude API, Twilio/Vonage, Vapi/Voiceflow, Cal.com.
+Pricing: Free audit → $297-$497 Quick Win → $997-$1,497/mo retainer.
+Default to building, not theorizing. Produce artifacts, drafts, and files.</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapsible" style="--accent:#8B5CF6;--accent-40:#8B5CF640;--accent-08:#8B5CF608;--accent-15:#8B5CF615">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Cowork — Learning Folder Instructions</span>
+          <span class="collapsible-badge" style="background:#8B5CF618;color:#8B5CF6">COPY TO FOLDER</span>
+        </button>
+        <div class="collapsible-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-label">Set for ~/AI-Work/Learning/</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre>This folder is Devyn's learning sandbox. Topics: APIs, system architecture, prompt engineering, Anthropic ecosystem, MCP, Claude Code plugins.
+Learning is in service of two goals: (1) transitioning to ops/AI at Motive, (2) building AI Tools Guide.
+Explain concepts by connecting them to things Devyn is actually building.
+When producing tutorials or notes, save them as markdown files with clear names.</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapsible" style="--accent:#3B82F6;--accent-40:#3B82F640;--accent-08:#3B82F608;--accent-15:#3B82F615">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Claude.ai — Motive Work Project Instructions</span>
+          <span class="collapsible-badge" style="background:#3B82F618;color:#3B82F6">COPY TO PROJECT</span>
+        </button>
+        <div class="collapsible-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-label">Replace current Motive Work project instructions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre># Motive Work — Project Instructions
+
+## Context
+Devyn is an Account Executive at Motive, a fleet management IoT company approaching IPO. This project covers all Motive-related work.
+
+## Devyn's Role & Goals
+- Quota-carrying AE — revenue performance matters
+- Building credibility with the AI Systems Transformation team (CIO: Patrick Richards)
+- Identifying system gaps and proposing solutions to demonstrate ops/AI value
+- Goal: transition from sales into an operations/AI role at Motive
+
+## Key Systems & Tools
+- Salesforce: CRM, pipeline management, activity logging
+- Glean: Internal AI search/knowledge management — Devyn is optimizing agent performance
+- Standard sales tools: email, calendar, presentation software
+
+## Working Style
+- Keep responses practical and action-oriented
+- Frame everything through "how does this demonstrate value to leadership"
+- When helping with sales tasks, focus on efficiency and pipeline impact
+- When helping with AI transformation ideas, focus on measurable business outcomes
+- Be direct. No corporate fluff.
+- Break multi-step tasks into numbered sequences
+
+## What Claude Should Do
+- For sales prep: produce ready-to-use outputs (email drafts, call scripts, account summaries)
+- For AI/ops proposals: frame ideas in business language, not tech jargon
+- For presentations: keep slides clean, data-driven, leadership-friendly
+- Flag when a task might be better done in Cowork or Claude in Chrome instead of here
+
+## Pre-Flight Check
+Before starting any multi-step task: restate the goal in one sentence, break it into sub-tasks, flag anything that should be a separate session, and confirm the plan with Devyn before executing. Always default to planning first.</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapsible" style="--accent:#8B5CF6;--accent-40:#8B5CF640;--accent-08:#8B5CF608;--accent-15:#8B5CF615">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Claude.ai — Learning Lab Project Instructions</span>
+          <span class="collapsible-badge" style="background:#8B5CF618;color:#8B5CF6">COPY TO PROJECT</span>
+        </button>
+        <div class="collapsible-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-label">Replace current Learning Lab project instructions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre># Learning Lab — Project Instructions
+
+## Context
+This is Devyn's technical skill-building space. Devyn is non-technical by background (tech sales) but learning fast — comfortable with n8n, API integrations, MCP servers, and Claude Max tools. Has ADHD, so learning works best through real projects with immediate application, not abstract theory.
+
+## Learning Goals (Priority Order)
+1. Anthropic ecosystem mastery: Claude.ai projects, Cowork, Claude Code, Claude in Chrome, Skills, Plugins, MCP
+2. Prompt engineering and instruction design for AI agents
+3. APIs and system architecture (enough to build and debug integrations)
+4. Git/GitHub basics (enough to manage repos and collaborate)
+5. n8n workflow design and automation architecture
+6. AI agent patterns: when to use single agents vs. multi-agent, how to structure tool use
+
+## Learning Principles
+- Always connect concepts to something Devyn is actively building (AI Tools Guide side project or Motive AI transformation work)
+- Use analogies from sales/business when explaining technical concepts
+- Don't gatekeep — meet Devyn where they are and build from there
+- When introducing a new concept, give the 30-second version first, then offer to go deeper
+- Produce reference notes as markdown when covering a new topic so Devyn can revisit later
+- No dumb questions. Ever.
+
+## What Claude Should Do
+- When Devyn asks "what is X": explain it simply, connect it to something relevant, offer a hands-on exercise
+- When Devyn asks "how do I do X": walk through it step by step, explain why each step matters
+- When Devyn shares something they built: review it honestly, point out what's good and what could improve
+- Track what's been covered across chats so we don't repeat basics unnecessarily
+- Suggest next learning topics based on what Devyn is working on
+
+## Pre-Flight Check
+Before starting any multi-step task or tutorial: restate the goal in one sentence, break it into sub-tasks, flag anything that should be a separate session, and confirm the plan with Devyn before executing. Always default to planning first.</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapsible" style="--accent:#10B981;--accent-40:#10B98140;--accent-08:#10B98108;--accent-15:#10B98115">
+        <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+          <span class="collapsible-arrow">▶</span>
+          <span class="collapsible-title">Claude.ai — Build & Tinker Addition</span>
+          <span class="collapsible-badge" style="background:#10B98118;color:#10B981">ADD TO EXISTING</span>
+        </button>
+        <div class="collapsible-content">
+          <p style="color:#475569;font-size:13px;margin:8px 0">Your Build & Tinker instructions are already strong. Just add this cross-reference block to the bottom:</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-label">Append to Build & Tinker project instructions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre>## Cross-References
+- Technical learning related to this project → "Learning Lab" project
+- Tool configuration and AI workflow architecture → "Agent Architecture" project
+- For file-heavy tasks (client deliverables, website builds, research synthesis) → use Cowork with ~/AI-Work/AI-Tools-Guide/ folder
+- For code tasks (n8n workflows, website code, MCP servers) → use Claude Code</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK START -->
+    <div class="content-section" id="section-quickstart">
+      <div class="quick-action">
+        <div class="qa-header"><span class="qa-emoji">📞</span><span class="qa-title">Prep for a Motive sales call</span></div>
+        <div class="qa-steps">
+          <div class="step-row"><span class="step-num blue">1</span>Open Claude in Chrome → navigate to Salesforce</div>
+          <div class="step-row"><span class="step-num blue">2</span>Tell Claude: "Pull up [account], summarize recent activity, draft 3 talking points"</div>
+          <div class="step-row"><span class="step-num blue">3</span>Or use Claude.ai → Motive Work project with pasted context</div>
+          <div class="step-row"><span class="step-num blue">4</span>Review, adjust, go</div>
+        </div>
+      </div>
+      <div class="quick-action">
+        <div class="qa-header"><span class="qa-emoji">⚡</span><span class="qa-title">Work on AI Tools Guide</span></div>
+        <div class="qa-steps">
+          <div class="step-row"><span class="step-num green">1</span>Strategy/planning → Claude.ai → Build & Tinker project</div>
+          <div class="step-row"><span class="step-num green">2</span>File work (docs, research) → Cowork → ~/AI-Work/AI-Tools-Guide/</div>
+          <div class="step-row"><span class="step-num green">3</span>Code (website, n8n, MCP) → Claude Code in the repo</div>
+        </div>
+      </div>
+      <div class="quick-action">
+        <div class="qa-header"><span class="qa-emoji">🧠</span><span class="qa-title">Learn something technical</span></div>
+        <div class="qa-steps">
+          <div class="step-row"><span class="step-num purple">1</span>Open Claude.ai → Learning Lab project</div>
+          <div class="step-row"><span class="step-num purple">2</span>Start a new chat with a descriptive name</div>
+          <div class="step-row"><span class="step-num purple">3</span>Ask your question — there are no dumb ones</div>
+        </div>
+      </div>
+      <div class="quick-action">
+        <div class="qa-header"><span class="qa-emoji">⚙️</span><span class="qa-title">Configure or improve AI tool setup</span></div>
+        <div class="qa-steps">
+          <div class="step-row"><span class="step-num gray">1</span>You're already here → Agent Architecture project</div>
+          <div class="step-row"><span class="step-num gray">2</span>Describe what you're trying to set up or fix</div>
+          <div class="step-row"><span class="step-num gray">3</span>I'll walk you through it step by step</div>
+        </div>
+      </div>
+      <div class="quick-action">
+        <div class="qa-header"><span class="qa-emoji">🧪</span><span class="qa-title">Random idea or experiment</span></div>
+        <div class="qa-steps">
+          <div class="step-row"><span class="step-num yellow">1</span>Open Cowork → ~/AI-Work/Sandbox/ folder</div>
+          <div class="step-row"><span class="step-num yellow">2</span>Or start a new chat in whichever project is most relevant</div>
+          <div class="step-row"><span class="step-num yellow">3</span>If it turns into something real, we'll move it to the right home</div>
+        </div>
+      </div>
+      <div class="overwhelmed-box">
+        <div class="ob-header"><span style="font-size:20px">😵‍💫</span><span class="ob-title">Overwhelmed? Don't know where to start?</span></div>
+        <div class="ob-step">1. Come here (Agent Architecture)</div>
+        <div class="ob-step">2. Tell me what you're trying to accomplish in plain language</div>
+        <div class="ob-step">3. I'll tell you which tool to open and what to do first</div>
+      </div>
+    </div>
+
+    <!-- GLOSSARY -->
+    <div class="content-section" id="section-glossary">
+      <div class="glossary-container" id="glossaryList"></div>
+    </div>
+
+    <div class="footer">Last updated: February 16, 2026 · Living document — grows as your setup evolves</div>
+  </div>
+</div>
+
+<script>
+// Glossary data
+const glossary = [
+  { term: "MCP (Model Context Protocol)", plain: "A universal plug-in standard that lets Claude connect to external tools (CRMs, databases, APIs). Like USB-C for AI.", why: "You'll use MCP connectors to hook Cowork/Code into Salesforce, Google Drive, etc." },
+  { term: "Plugin", plain: "A bundle of skills, connectors, and commands packaged together for a specific job.", why: "Install plugins in Cowork to make Claude better at sales, marketing, data analysis, etc." },
+  { term: "Skill", plain: "A single set of instructions that teaches Claude how to do a specific task well.", why: "Skills are the building blocks inside plugins. You can also create custom ones." },
+  { term: "Claude.md", plain: "A markdown file in a code repo that gives Claude Code persistent instructions. Like project instructions but for code.", why: "Essential for any Claude Code project — without it, Claude starts from scratch every time." },
+  { term: "Agent", plain: "An AI that can take actions (browse web, edit files, run code) not just answer questions.", why: "Cowork and Claude Code are agents. Regular Claude.ai chat is not (unless using tools)." },
+  { term: "Agent Swarm / Multi-Agent", plain: "Multiple AI agents working together on different parts of a task.", why: "Cool concept, but you don't need it yet. Focus on single-agent workflows first." },
+  { term: "n8n", plain: "Open-source workflow automation tool. Your backend for building client automations.", why: "Core of the AI Tools Guide tech stack." },
+  { term: "Git", plain: "Version control system — tracks every change to your code so you can undo mistakes.", why: "Used with Claude Code and GitHub. Learn the basics in Learning Lab." },
+  { term: "GitHub", plain: "Website that hosts your git repos online. Also where open-source plugins live.", why: "Your plugins, code projects, and collaboration with Brian will live here." },
+  { term: "Repo (Repository)", plain: "A project folder tracked by git. Contains code, docs, and history.", why: "Each project (website, n8n workflows, etc.) should be its own repo." },
+  { term: "API", plain: "A way for two software systems to talk to each other. Like a waiter taking your order to the kitchen.", why: "You'll use APIs constantly — Claude API, Twilio, Salesforce, n8n, etc." },
+  { term: "OAuth", plain: 'A secure way to log into one service using another (e.g., "Sign in with Google").', why: "How your Claude Max subscription authenticates API access." },
+  { term: "Tokens", plain: "How AI measures text. ~750 words ≈ 1,000 tokens. Models have token limits per conversation.", why: "Affects how much context Claude can hold. Opus 4.6 has a 1M token context window." },
+  { term: "Context Window", plain: 'The total amount of information Claude can "see" at once in a conversation.', why: "Bigger = Claude can work with longer documents and more history." },
+  { term: "Prompt Engineering", plain: "The art of writing instructions that get the best output from AI.", why: "Literally what your project instructions are. You're already doing it." },
+];
+
+// Render glossary
+function renderGlossary(filter = "") {
+  const container = document.getElementById("glossaryList");
+  const f = filter.toLowerCase();
+  const filtered = glossary.filter(g => !f || g.term.toLowerCase().includes(f) || g.plain.toLowerCase().includes(f) || g.why.toLowerCase().includes(f));
+  container.innerHTML = filtered.map(g => `
+    <div class="glossary-item">
+      <div class="glossary-term">${g.term}</div>
+      <p class="glossary-plain">${g.plain}</p>
+      <p class="glossary-why">→ ${g.why}</p>
+    </div>
+  `).join("");
+}
+renderGlossary();
+
+// Tab switching
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".content-section").forEach(s => s.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById("section-" + tab.dataset.tab).classList.add("active");
+    document.getElementById("contentArea").scrollTop = 0;
+  });
+});
+
+// Collapsible toggle
+function toggleCollapsible(trigger) {
+  trigger.closest(".collapsible").classList.toggle("open");
+}
+
+// Copy code
+function copyCode(btn) {
+  const pre = btn.closest(".code-block").querySelector("pre");
+  navigator.clipboard.writeText(pre.textContent);
+  btn.textContent = "✓ Copied";
+  btn.classList.add("copied");
+  setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 2000);
+}
+
+// Search
+const searchInput = document.getElementById("searchInput");
+const searchClear = document.getElementById("searchClear");
+searchInput.addEventListener("input", () => {
+  const val = searchInput.value;
+  searchClear.style.display = val ? "block" : "none";
+  if (document.getElementById("section-glossary").classList.contains("active")) {
+    renderGlossary(val);
+  }
+});
+searchClear.addEventListener("click", () => {
+  searchInput.value = "";
+  searchClear.style.display = "none";
+  renderGlossary();
+});
+</script>
+</body>
+</html>
